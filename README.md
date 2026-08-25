@@ -104,6 +104,7 @@ included in the repository or demo metadata.
 ## Documentation
 
 - [Quick start](docs/QUICKSTART.md)
+- [vivo S20 cloud-to-device gateway technical plan](README.vivo-s20.md)
 - [Android and AVD setup](docs/ANDROID_SETUP.md)
 - [Physical devices and Wi-Fi ADB](docs/PHYSICAL_DEVICE.md)
 - [Trajectory format](docs/TRAJECTORY_FORMAT.md)

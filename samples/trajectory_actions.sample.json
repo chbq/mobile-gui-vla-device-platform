@@ -1,0 +1,18 @@
+[
+  {
+    "type": "tap",
+    "x_px": 540,
+    "y_px": 880
+  },
+  {
+    "type": "key",
+    "key": "BACK"
+  },
+  {
+    "type": "wait",
+    "duration_ms": 500
+  },
+  {
+    "type": "done"
+  }
+]

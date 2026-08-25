@@ -1,0 +1,30 @@
+{
+  "schema_version": "mobile-gui-vla.devices.v0.1",
+  "captured_at": "2026-08-23T00:00:00+00:00",
+  "gate": {
+    "status": "READY",
+    "reason": "1 ADB endpoint(s) visible"
+  },
+  "endpoints": [
+    {
+      "device_alias": "reference-avd",
+      "adb_endpoint": "device-redacted",
+      "endpoint_type": "emulator",
+      "connection_state": "device",
+      "manufacturer": "Google",
+      "model": "Pixel 6",
+      "android_version": "13",
+      "api_level": "33",
+      "build_fingerprint": "sanitized/example",
+      "transport": "EMULATOR",
+      "display": {
+        "width_px": 1080,
+        "height_px": 2400,
+        "density_dpi": 420,
+        "orientation": 0,
+        "physical_width_px": 1080,
+        "physical_height_px": 2400
+      }
+    }
+  ]
+}

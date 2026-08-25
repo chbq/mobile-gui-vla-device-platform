@@ -1,0 +1,34 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+.venv/
+venv/
+
+# Host-local configuration and secrets
+.env
+configs/local*.env
+configs/local*.toml
+
+# Runtime and raw experiment data
+runtime/
+cache/
+runs/
+data/
+screenshots/
+trajectories/
+
+# Android writable state and large artifacts
+.android/
+.avd/
+*.avd/
+*.img
+*.qcow2
+*.ckpt
+*.safetensors
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store

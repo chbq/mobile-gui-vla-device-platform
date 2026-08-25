@@ -1,0 +1,32 @@
+schema_version = "mobile-gui-vla.android-components.v0.1"
+
+[java]
+distribution = "Eclipse Temurin"
+version = "17.0.20.1+1"
+image = "jre"
+architecture = "x64"
+url = "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.20.1%2B1/OpenJDK17U-jre_x64_linux_hotspot_17.0.20.1_1.tar.gz"
+archive = "OpenJDK17U-jre_x64_linux_hotspot_17.0.20.1_1.tar.gz"
+sha256 = "0b2b640e3046b64c8ec504de0ab9d91bb5610182bda21fad454681ce54d45a62"
+
+[android_command_line_tools]
+version = "23.0.0"
+archive = "commandlinetools-linux-16111833_latest.zip"
+url = "https://dl.google.com/android/repository/commandlinetools-linux-16111833_latest.zip"
+sha256 = "0877a1d048fe4a24efe2eff536ca4223f7adeb58648bb81909d33c446918cfa8"
+
+[android_packages]
+platform_tools = "37.0.1"
+emulator = "37.1.11"
+platform_android_33 = "3.0.0"
+system_image_android_33_google_apis_x86_64 = "17.0.0"
+
+[reference_avd]
+name = "MobileGuiVlaApi33"
+hardware_profile = "pixel_6"
+api_level = 33
+abi = "x86_64"
+tag = "google_apis"
+data_partition = "10G"
+snapshots = false
+graphics = "software"

@@ -1,0 +1,20 @@
+{
+  "schema_version": "mobile-gui-vla.smoke.v0.1",
+  "device": {
+    "device_alias": "reference-avd",
+    "adb_endpoint": "redacted",
+    "endpoint_type": "emulator",
+    "transport": "EMULATOR"
+  },
+  "action": {"type": "tap", "x_px": 540, "y_px": 1200},
+  "screen_0": {"path": "screen_0.png", "sha256": "redacted"},
+  "screen_1": {"path": "screen_1.png", "sha256": "redacted"},
+  "observable_ui_change": true,
+  "timing_ms": {
+    "capture_before_ms": 42.0,
+    "action_dispatch_ms": 8.0,
+    "settle_ms": 1000.1,
+    "capture_after_ms": 41.0,
+    "total_smoke_ms": 1094.0
+  }
+}

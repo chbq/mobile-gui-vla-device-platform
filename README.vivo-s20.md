@@ -1,9 +1,9 @@
 # vivo S20 Cloud-to-Device Gateway Technical Plan
 
-**Status:** Proposed architecture; documentation only  
-**Branch:** `vivo-s20`  
-**Last reviewed:** 2026-08-26  
-**Target device:** vivo S20, model V2429A  
+- **Status:** M1-M3 implementation foundation available; hardware validation pending
+- **Branch:** `vivo-s20`
+- **Last reviewed:** 2026-08-26
+- **Target device:** vivo S20, model V2429A
 
 This document specifies a testable architecture in which a laptop receives GUI
 actions from a cloud-hosted model and safely forwards them to an Android phone.
@@ -11,9 +11,12 @@ It evaluates Windows 11 and Ubuntu as gateway hosts, defines capability-driven
 compatibility for additional phones and host kernels, and plans a future
 on-device relay application.
 
-No implementation or live-device result is claimed. The document distinguishes
-official facts, engineering decisions, proposed acceptance criteria, and facts
-that still require validation on the user's physical device.
+The repository now implements the M1-M3 foundation: read-only admission,
+capability manifests, the versioned remote policy client/controller, durable
+action-ID state, a local action firewall, acknowledgements, bounded execution,
+and a human stop input. No live-device, cloud-model, latency, stability, or task
+result is claimed. Facts that require the physical phone and real cloud endpoint
+remain explicitly unverified. See [the runbook](docs/REMOTE_GATEWAY.md).
 
 ## 1. Decision summary
 
@@ -21,8 +24,8 @@ that still require validation on the user's physical device.
    USB ADB initially and call the cloud controller through an SSH tunnel. Never
    expose ADB to the public Internet.
 2. Preserve the repository's strict pixel-coordinate action and trajectory
-   contracts. Add a remote `ModelClient` later, without allowing arbitrary cloud
-   shell commands.
+   contracts. Use the implemented remote `ModelClient` boundary without
+   allowing arbitrary cloud shell commands.
 3. Use **native Windows 11 for the first vivo S20 bring-up** because it is the
    current laptop environment. Use **native Ubuntu 24.04 LTS as the reference
    long-running and multi-device gateway** unless controlled tests disprove this
@@ -48,9 +51,9 @@ that still require validation on the user's physical device.
 - A future on-device relay app plan.
 - Reproducibility, security, observability, and acceptance tests.
 
-### Out of scope for this branch
+### Not yet implemented or validated
 
-- Implementing the gateway, controller API, or Android app.
+- Physical-device/cloud validation and the Android relay application.
 - Downloading or fine-tuning a model.
 - Claiming task success, latency, USB stability, or OEM compatibility before a
   controlled run.

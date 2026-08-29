@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mobile-gui-vla-device-platform"
-version = "0.1.0"
+version = "0.2.0"
 description = "Thin Android device I/O and trajectory instrumentation for GUI-VLA experiments"
 readme = "README.md"
 license = {text = "MIT"}

@@ -98,13 +98,14 @@ included in the repository or demo metadata.
 - No planner, memory framework, evaluator, or task registry.
 - No AndroidWorld or MobileWorld dependency.
 - No training, SFT, RL, or dataset stack.
-- No device farm or cloud orchestration.
+- No device-farm scheduler or managed cloud deployment.
 - No normalized-coordinate or OCR policy layer.
 
 ## Documentation
 
 - [Quick start](docs/QUICKSTART.md)
 - [vivo S20 cloud-to-device gateway technical plan](README.vivo-s20.md)
+- [Remote policy gateway runbook](docs/REMOTE_GATEWAY.md)
 - [Android and AVD setup](docs/ANDROID_SETUP.md)
 - [Physical devices and Wi-Fi ADB](docs/PHYSICAL_DEVICE.md)
 - [Trajectory format](docs/TRAJECTORY_FORMAT.md)

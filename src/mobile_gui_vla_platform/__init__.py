@@ -8,8 +8,11 @@ from .contracts import (
     DisplayInfo,
     DoneAction,
     Frame,
+    HomeAction,
+    HumanDeviceControlAction,
     SwipeAction,
     TapAction,
+    TypeAction,
     WaitAction,
 )
 from .model_boundary import (
@@ -37,6 +40,8 @@ __all__ = [
     "DisplayInfo",
     "DoneAction",
     "Frame",
+    "HomeAction",
+    "HumanDeviceControlAction",
     "FixtureTapModelClient",
     "FixtureSequenceModelClient",
     "ModelBoundaryError",
@@ -45,6 +50,7 @@ __all__ = [
     "OneStepResult",
     "SwipeAction",
     "TapAction",
+    "TypeAction",
     "TrajectoryRecorder",
     "TrajectoryRunResult",
     "WaitAction",
@@ -55,4 +61,4 @@ __all__ = [
     "run_trajectory",
 ]
 
-__version__ = "0.2.0"
+__version__ = "0.1.1"

@@ -68,7 +68,11 @@ class ModelClient(Protocol):
 
 
 class DeviceAdapter(Protocol):
-    """The device methods required by the bounded runner."""
+    """Minimal device I/O surface used by runners and human control.
+
+    ``home`` and ``type_text`` are validated human/device-control methods. Their
+    presence here does not add HOME or Type to the model prediction parser.
+    """
 
     def screenshot(self) -> Frame: ...
 
@@ -84,6 +88,10 @@ class DeviceAdapter(Protocol):
     ) -> float: ...
 
     def back(self) -> float: ...
+
+    def home(self) -> float: ...
+
+    def type_text(self, text: str) -> float: ...
 
 
 def _require_exact_fields(

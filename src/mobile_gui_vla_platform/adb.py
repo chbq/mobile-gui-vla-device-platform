@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import struct
 import subprocess
 import sys
@@ -16,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Sequence
 
-from .contracts import DeviceInfo, DisplayInfo, Frame, SwipeAction, TapAction
+from .contracts import DeviceInfo, DisplayInfo, Frame, SwipeAction, TapAction, TypeAction
 
 Runner = Callable[[Sequence[str], float, bool], subprocess.CompletedProcess]
 
@@ -239,6 +240,25 @@ class ADBDeviceAdapter:
         start = time.monotonic()
         self._adb(["shell", "input", "keyevent", "BACK"])
         return (time.monotonic() - start) * 1000.0
+
+    def home(self) -> float:
+        start = time.monotonic()
+        self._adb(["shell", "input", "keyevent", "HOME"])
+        return (time.monotonic() - start) * 1000.0
+
+    def type_text(self, text: str) -> float:
+        action = TypeAction(text)
+        action.validate()
+        encoded = _format_adb_input_text(text)
+        start = time.monotonic()
+        self._adb(["shell", "input", "text", encoded])
+        return (time.monotonic() - start) * 1000.0
+
+
+def _format_adb_input_text(text: str) -> str:
+    """Encode validated printable ASCII for Android's ``input text`` command."""
+
+    return shlex.quote(text.replace(" ", "%s"))
 
 
 def discover_endpoints(

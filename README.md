@@ -11,7 +11,10 @@ This is a device and instrumentation layer, not a complete GUI agent.
 
 - ADB discovery with shareable, serial-redacted output.
 - Screenshots and original-frame pixel coordinates.
-- Exactly five canonical actions: `Tap`, `Swipe`, `BACK`, `Wait`, and `Done`.
+- Exactly five model-facing canonical actions: `Tap`, `Swipe`, `BACK`, `Wait`,
+  and `Done`.
+- Validated human/device-control `Type` and `HOME` actions, kept outside the
+  model parser and canonical trajectory runner.
 - Strict validation with no clipping or implicit coordinate conversion.
 - A fixture-only model boundary for integration testing.
 - Append-safe `steps.jsonl`, frame provenance, and terminal `trajectory.json`.
@@ -104,6 +107,7 @@ included in the repository or demo metadata.
 ## Documentation
 
 - [Quick start](docs/QUICKSTART.md)
+- [Action contracts](docs/ACTION_CONTRACTS.md)
 - [Android and AVD setup](docs/ANDROID_SETUP.md)
 - [Physical devices and Wi-Fi ADB](docs/PHYSICAL_DEVICE.md)
 - [Trajectory format](docs/TRAJECTORY_FORMAT.md)

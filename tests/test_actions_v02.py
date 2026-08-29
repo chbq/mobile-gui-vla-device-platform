@@ -1,13 +1,18 @@
 import struct
 import unittest
+from typing import get_args
 
 from mobile_gui_vla_platform.adb import ADBDeviceAdapter
 from mobile_gui_vla_platform.contracts import (
     BackAction,
+    CanonicalAction,
     DoneAction,
     Frame,
+    HomeAction,
+    HumanDeviceControlAction,
     SwipeAction,
     TapAction,
+    TypeAction,
     WaitAction,
 )
 from mobile_gui_vla_platform.model_boundary import (
@@ -108,6 +113,31 @@ class CanonicalActionV02Tests(unittest.TestCase):
     def test_wait_and_done_are_not_device_adapter_methods(self):
         self.assertFalse(hasattr(ADBDeviceAdapter, "wait"))
         self.assertFalse(hasattr(ADBDeviceAdapter, "done"))
+
+    def test_human_collection_primitives_validate_without_expanding_model_parser(self):
+        self.assertEqual(
+            TypeAction("synthetic value").to_dict(),
+            {"type": "type", "text": "synthetic value"},
+        )
+        TypeAction("synthetic value").validate()
+        self.assertEqual(HomeAction().to_dict(), {"type": "key", "key": "HOME"})
+        self.assertEqual(
+            set(get_args(HumanDeviceControlAction)), {TypeAction, HomeAction}
+        )
+        self.assertNotIn(TypeAction, get_args(CanonicalAction))
+        self.assertNotIn(HomeAction, get_args(CanonicalAction))
+        TypeAction("x" * 1_024).validate()
+        for invalid in ("", "line\nbreak", "非ASCII", "x" * 1_025, 123):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                TypeAction(invalid).validate()
+        for structured in (
+            {"type": "type", "text": "not model-authorized"},
+            {"type": "key", "key": "HOME"},
+        ):
+            with self.subTest(structured=structured), self.assertRaises(
+                ModelBoundaryError
+            ):
+                self.parse(structured)
 
 
 if __name__ == "__main__":

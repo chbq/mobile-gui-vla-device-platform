@@ -8,6 +8,7 @@ from typing import Any, TypeAlias
 
 MAX_SWIPE_DURATION_MS = 10_000
 MAX_WAIT_DURATION_MS = 60_000
+MAX_TYPE_TEXT_LENGTH = 1_024
 
 
 @dataclass(frozen=True)
@@ -133,6 +134,35 @@ class BackAction:
 
 
 @dataclass(frozen=True)
+class HomeAction:
+    def to_dict(self) -> dict[str, str]:
+        return {"type": "key", "key": "HOME"}
+
+
+@dataclass(frozen=True)
+class TypeAction:
+    text: str
+
+    def validate(self) -> None:
+        if not isinstance(self.text, str):
+            raise ValueError("text must be a string")
+        if not self.text:
+            raise ValueError("text must not be empty")
+        if len(self.text) > MAX_TYPE_TEXT_LENGTH:
+            raise ValueError(
+                f"text must contain at most {MAX_TYPE_TEXT_LENGTH} characters"
+            )
+        if any(
+            ord(character) < 0x20 or ord(character) > 0x7E
+            for character in self.text
+        ):
+            raise ValueError("text must contain printable ASCII only")
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"type": "type", "text": self.text}
+
+
+@dataclass(frozen=True)
 class WaitAction:
     duration_ms: int
 
@@ -158,3 +188,8 @@ class DoneAction:
 CanonicalAction: TypeAlias = (
     TapAction | SwipeAction | BackAction | WaitAction | DoneAction
 )
+
+# These actions are deliberately separate from the model-facing canonical v0.2
+# union. They support validated human/device control without implicitly
+# authorizing either shape as model output.
+HumanDeviceControlAction: TypeAlias = TypeAction | HomeAction

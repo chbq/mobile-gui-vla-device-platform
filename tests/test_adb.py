@@ -43,6 +43,8 @@ def fake_runner(command, timeout, text):
         return subprocess.CompletedProcess(args, 0, "SurfaceOrientation: 0\n", "")
     if len(args) >= 5 and args[-3:-1] == ["input", "keyevent"]:
         return subprocess.CompletedProcess(args, 0, "", "")
+    if len(args) >= 6 and args[-3:-1] == ["input", "text"]:
+        return subprocess.CompletedProcess(args, 0, "", "")
     if "input" in args and ("tap" in args or "swipe" in args):
         return subprocess.CompletedProcess(args, 0, "", "")
     return subprocess.CompletedProcess(args, 1, "", "unexpected command")
@@ -67,6 +69,59 @@ class ADBTests(unittest.TestCase):
         adapter = ADBDeviceAdapter("emulator-5554", runner=fake_runner)
         self.assertGreaterEqual(adapter.swipe(0, 0, 1079, 2399, 300), 0)
         self.assertGreaterEqual(adapter.back(), 0)
+
+    def test_human_collection_type_and_home_dispatch(self) -> None:
+        calls = []
+
+        def recording_runner(command, timeout, text):
+            calls.append(list(command))
+            return fake_runner(command, timeout, text)
+
+        adapter = ADBDeviceAdapter("emulator-5554", runner=recording_runner)
+        self.assertGreaterEqual(adapter.type_text("synthetic value"), 0)
+        self.assertGreaterEqual(adapter.home(), 0)
+        self.assertIn(
+            [
+                "adb",
+                "-s",
+                "emulator-5554",
+                "shell",
+                "input",
+                "text",
+                "synthetic%svalue",
+            ],
+            calls,
+        )
+        self.assertIn(
+            ["adb", "-s", "emulator-5554", "shell", "input", "keyevent", "HOME"],
+            calls,
+        )
+
+        self.assertGreaterEqual(adapter.type_text("quote ' and $dollar"), 0)
+        self.assertIn(
+            [
+                "adb",
+                "-s",
+                "emulator-5554",
+                "shell",
+                "input",
+                "text",
+                "'quote%s'\"'\"'%sand%s$dollar'",
+            ],
+            calls,
+        )
+
+    def test_type_validation_precedes_adb_dispatch(self) -> None:
+        calls = []
+
+        def recording_runner(command, timeout, text):
+            calls.append(list(command))
+            return fake_runner(command, timeout, text)
+
+        adapter = ADBDeviceAdapter("emulator-5554", runner=recording_runner)
+        with self.assertRaisesRegex(ValueError, "must not be empty"):
+            adapter.type_text("")
+        self.assertEqual(calls, [])
 
     def test_swipe_rejects_out_of_bounds_before_dispatch(self) -> None:
         adapter = ADBDeviceAdapter("emulator-5554", runner=fake_runner)

@@ -37,3 +37,6 @@ not silently refer to different bytes.
 All coordinates refer to the original captured frame. Unknown or extra fields,
 booleans masquerading as integers, unsupported keys, and out-of-bounds values
 are rejected.
+
+`TypeAction` and `HomeAction` are separate human/device-control contracts. The
+model parser and canonical v0.2 trajectory runner intentionally reject them.

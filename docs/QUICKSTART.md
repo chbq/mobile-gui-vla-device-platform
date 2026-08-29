@@ -49,3 +49,10 @@ python scripts/trajectory_pilot.py \
 
 Keep the output directory outside Git. Inspect screenshots and video before
 sharing them.
+
+## 5. Optional human/device controls
+
+Host-side collection tools can call `ADBDeviceAdapter.type_text()` and
+`ADBDeviceAdapter.home()` after their own safety and focus checks. These APIs
+are not accepted as model predictions and are not trajectory-runner actions.
+See [Action contracts](ACTION_CONTRACTS.md) for validation and dispatch details.

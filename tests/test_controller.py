@@ -4,9 +4,11 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from mobile_gui_vla_platform.controller import (
     ControllerStore,
+    OpenAICompatibleVLLMProvider,
     PolicyController,
     ProviderResult,
 )
@@ -57,7 +59,49 @@ class FixtureProvider:
         return ProviderResult(self.action, json.dumps(self.action), "fixture")
 
 
+class FakeHTTPResponse:
+    def __init__(self, payload):
+        self.payload = payload
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, traceback):
+        return False
+
+    def read(self):
+        return json.dumps(self.payload).encode("utf-8")
+
+
 class ControllerTests(unittest.TestCase):
+    @patch("mobile_gui_vla_platform.controller.urllib.request.urlopen")
+    def test_vllm_provider_constrains_qwen_to_canonical_action_schema(self, urlopen):
+        urlopen.return_value = FakeHTTPResponse(
+            {"choices": [{"message": {"content": '{"type":"tap","x_px":50,"y_px":100}'}}]}
+        )
+        provider = OpenAICompatibleVLLMProvider(
+            "http://127.0.0.1:4243", model="fixture-model"
+        )
+
+        result = provider.predict(metadata(png()), png())
+
+        request = urlopen.call_args.args[0]
+        body = json.loads(request.data)
+        response_format = body["response_format"]
+        self.assertEqual(response_format["type"], "json_schema")
+        variants = response_format["json_schema"]["schema"]["oneOf"]
+        self.assertEqual(
+            [variant["properties"]["type"]["const"] for variant in variants],
+            ["tap", "swipe", "key", "wait", "done"],
+        )
+        self.assertEqual(
+            variants[0]["properties"]["x_px"]["maximum"], 99
+        )
+        self.assertEqual(
+            variants[0]["properties"]["y_px"]["maximum"], 199
+        )
+        self.assertEqual(result.action, {"type": "tap", "x_px": 50, "y_px": 100})
+
     def test_duplicate_request_returns_same_decision_without_second_inference(self):
         image = png()
         with tempfile.TemporaryDirectory() as root:

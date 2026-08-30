@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Mapping, Protocol, Sequence
 
-from .contracts import Frame
+from .contracts import Frame, MAX_SWIPE_DURATION_MS, MAX_WAIT_DURATION_MS
 from .model_boundary import ModelPrediction, parse_action_prediction
 from .policy_protocol import (
     MAX_IMAGE_BYTES,
@@ -47,6 +47,72 @@ class PolicyProvider(Protocol):
     ) -> ProviderResult: ...
 
 
+def _action_json_schema(width_px: int, height_px: int) -> dict[str, Any]:
+    """Schema used by vLLM to constrain generation to the canonical action union."""
+
+    x = {"type": "integer", "minimum": 0, "maximum": width_px - 1}
+    y = {"type": "integer", "minimum": 0, "maximum": height_px - 1}
+    return {
+        "oneOf": [
+            {
+                "type": "object",
+                "properties": {"type": {"const": "tap"}, "x_px": x, "y_px": y},
+                "required": ["type", "x_px", "y_px"],
+                "additionalProperties": False,
+            },
+            {
+                "type": "object",
+                "properties": {
+                    "type": {"const": "swipe"},
+                    "x0_px": x,
+                    "y0_px": y,
+                    "x1_px": x,
+                    "y1_px": y,
+                    "duration_ms": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": MAX_SWIPE_DURATION_MS,
+                    },
+                },
+                "required": [
+                    "type",
+                    "x0_px",
+                    "y0_px",
+                    "x1_px",
+                    "y1_px",
+                    "duration_ms",
+                ],
+                "additionalProperties": False,
+            },
+            {
+                "type": "object",
+                "properties": {"type": {"const": "key"}, "key": {"const": "BACK"}},
+                "required": ["type", "key"],
+                "additionalProperties": False,
+            },
+            {
+                "type": "object",
+                "properties": {
+                    "type": {"const": "wait"},
+                    "duration_ms": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": MAX_WAIT_DURATION_MS,
+                    },
+                },
+                "required": ["type", "duration_ms"],
+                "additionalProperties": False,
+            },
+            {
+                "type": "object",
+                "properties": {"type": {"const": "done"}},
+                "required": ["type"],
+                "additionalProperties": False,
+            },
+        ]
+    }
+
+
 class OpenAICompatibleVLLMProvider:
     """Call a local OpenAI-compatible multimodal chat-completions endpoint."""
 
@@ -70,7 +136,8 @@ class OpenAICompatibleVLLMProvider:
     ) -> ProviderResult:
         observation = metadata["observation"]
         prompt = (
-            "Return exactly one JSON object and no markdown. Allowed forms: "
+            "Choose exactly one next action and return only its JSON object. "
+            "Use the action name tap, never click. Allowed forms: "
             '{"type":"tap","x_px":int,"y_px":int}; '
             '{"type":"swipe","x0_px":int,"y0_px":int,"x1_px":int,'
             '"y1_px":int,"duration_ms":int}; '
@@ -85,6 +152,16 @@ class OpenAICompatibleVLLMProvider:
             "model": self.model,
             "temperature": 0,
             "max_tokens": self.max_tokens,
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "mobile_action",
+                    "strict": True,
+                    "schema": _action_json_schema(
+                        observation["width_px"], observation["height_px"]
+                    ),
+                },
+            },
             "messages": [
                 {
                     "role": "user",

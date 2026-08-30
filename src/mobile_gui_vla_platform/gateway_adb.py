@@ -24,13 +24,27 @@ class GatewayADBDeviceAdapter(ADBDeviceAdapter):
         return value or None
 
     def get_foreground_package(self) -> str | None:
-        output = self._shell_text("dumpsys", "window", "windows")
-        patterns = (
-            r"mCurrentFocus=Window\{[^}]*\s([A-Za-z0-9._]+)/",
-            r"mFocusedApp=.*?\s([A-Za-z0-9._]+)/",
+        probes = (
+            (
+                ("dumpsys", "window", "windows"),
+                (
+                    r"mCurrentFocus=Window\{[^}]*\s([A-Za-z0-9._]+)/",
+                    r"mFocusedApp=.*?\s([A-Za-z0-9._]+)/",
+                ),
+            ),
+            (
+                ("dumpsys", "activity", "activities"),
+                (
+                    r"topResumedActivity=.*?\s([A-Za-z0-9._]+)/",
+                    r"mResumedActivity=.*?\s([A-Za-z0-9._]+)/",
+                    r"ResumedActivity:.*?\s([A-Za-z0-9._]+)/",
+                ),
+            ),
         )
-        for pattern in patterns:
-            match = re.search(pattern, output)
-            if match:
-                return match.group(1)
+        for command, patterns in probes:
+            output = self._shell_text(*command)
+            for pattern in patterns:
+                match = re.search(pattern, output)
+                if match:
+                    return match.group(1)
         return None

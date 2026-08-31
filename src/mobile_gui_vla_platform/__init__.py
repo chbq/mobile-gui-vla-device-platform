@@ -25,6 +25,7 @@ from .model_boundary import (
     parse_tap_prediction,
     run_one_step,
 )
+from .locking import DeviceLockError, DeviceSessionLock
 from .trajectory import (
     FixtureSequenceModelClient,
     TrajectoryRecorder,
@@ -39,6 +40,8 @@ __all__ = [
     "DeviceInfo",
     "DisplayInfo",
     "DoneAction",
+    "DeviceLockError",
+    "DeviceSessionLock",
     "Frame",
     "HomeAction",
     "HumanDeviceControlAction",

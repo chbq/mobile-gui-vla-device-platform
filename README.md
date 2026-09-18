@@ -10,6 +10,7 @@ This is a device and instrumentation layer, not a complete GUI agent.
 ## What is included
 
 - ADB discovery with shareable, serial-redacted output.
+- Cross-process per-device session locks on Windows and POSIX hosts.
 - Screenshots and original-frame pixel coordinates.
 - Exactly five model-facing canonical actions: `Tap`, `Swipe`, `BACK`, `Wait`,
   and `Done`.
